@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UI smoke test / 観光入込ランキング</title><style>
+body{font:14px system-ui;background:#131718;color:#fff;margin:10px}h1{font-size:18px}h2{font-size:14px}#runs{display:flex;gap:10px;flex-wrap:wrap}section{border:1px solid #666;padding:8px;max-width:100%}iframe{display:block;border:1px solid #555;background:#111;max-width:none;min-height:700px}.pass{color:#89e996}.fail{color:#ffa2a2}.result{white-space:pre-wrap;font:12px monospace;margin:8px 0;max-height:220px;overflow:auto}
+</style></head><body>
+<h1>UI smoke test — real dataset / 3 viewport widths</h1><p id="summary">running…</p><div id="runs"></div>
+<script>
+const check=(condition,msg)=>{if(!condition)throw Error(msg)};
+const fmt=x=>new Intl.NumberFormat("ja-JP").format(x);
+async function runFrame(width,data){
+ const panel=document.createElement("section"),title=document.createElement("h2"),frame=document.createElement("iframe"),log=document.createElement("div");title.textContent=width+" px";log.className="result";frame.style.width=width+"px";frame.height="700";frame.title=width+"px test preview";
+ panel.append(title,log,frame);document.getElementById("runs").append(panel);
+ const results=[];let passed=0;
+ const verify=(condition,msg)=>{check(condition,msg);results.push("PASS "+msg);passed++;log.textContent=results.join("\n")};
+ try{
+  await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=reject;frame.src="../index.html?ui-test="+Date.now()});
+  const w=frame.contentWindow,d=frame.contentDocument,$=id=>d.getElementById(id),txt=id=>$(id).textContent.trim();
+  // Wait until asynchronous data fetch has made the UI visible.
+  for(let i=0;i<100&&$("dashboard").hidden&&$("error").hidden;i++)await new Promise(r=>setTimeout(r,100));
+  verify(!$("dashboard").hidden&&$("error").hidden,"dashboard loaded");
+  const latest=Math.max(...data.years),entry=data.data[latest].municipalities["新発田市"];
+  verify(txt("hero-city")==="新発田市","default Shibata");
+  verify(txt("year-value")===latest+"年","default latest selectable year");
+  verify($("municipality").options.length===30,"30 municipalities");
+  verify(d.querySelectorAll(".rank-row").length===30,"30 ranking rows");
+  verify(txt("annual-value")===fmt(entry.total),"exact annual count");
+  const expectedRank=1+Object.values(data.data[latest].municipalities).filter(x=>typeof x.total==="number"&&x.total>entry.total).length;
+  verify(txt("rank-number")===String(expectedRank),"exact ranking");
+  verify(d.querySelectorAll(".month-cell").length===12,"12 months");
+  verify(d.querySelectorAll(".purpose-row").length===entry.purposes.length,"purpose count");
+  if(entry.sites.length)verify(txt("top-site")===entry.sites.slice().sort((a,b)=>b.value-a.value)[0].name,"top site");
+  verify(txt("source-year")===latest+"年","source year");
+  verify(d.documentElement.scrollWidth===d.documentElement.clientWidth,"no horizontal overflow on default");
+  const changeCity=city=>{$("municipality").value=city;$("municipality").dispatchEvent(new w.Event("change",{bubbles:true}))};
+  changeCity("新潟市");
+  verify(txt("hero-city")==="新潟市"&&txt("annual-value")===fmt(data.data[latest].municipalities["新潟市"].total),"select Niigata");
+  verify(d.querySelector(".rank-row.active")?.dataset.city==="新潟市","ranking selection sync");
+  $("prev").click();
+  const prior=data.years.slice().sort((a,b)=>a-b).at(-2);
+  verify(txt("year-value")===prior+"年"&&txt("source-year")===prior+"年","previous year control");
+  verify(txt("annual-value")===fmt(data.data[prior].municipalities["新潟市"].total),"year changes city count");
+  $("reset").click();verify(txt("hero-city")==="新発田市","reset city");
+  $("year").value=0;$("year").dispatchEvent(new w.Event("input",{bubbles:true}));
+  verify(txt("year-value")===Math.min(...data.years)+"年","year slider first year");
+  verify(!d.querySelector(".rank-row.active")?.textContent.includes("NaN"),"no NaN");
+  verify(d.documentElement.scrollWidth===d.documentElement.clientWidth,"no horizontal overflow on changed year");
+  // Restore default for visual review.
+  $("year").value=data.years.length-1;$("year").dispatchEvent(new w.Event("input",{bubbles:true}));
+  frame.contentWindow.scrollTo(0,0);title.className="pass";title.textContent+= " | PASS "+passed;
+  return {width,passed,error:null};
+ }catch(e){results.push("FAIL "+e.message);log.textContent=results.join("\n");title.className="fail";title.textContent+=" | FAIL";return{width,passed,error:e.message}}
+}
+(async()=>{try{const res=await fetch("../data/tourism.json");if(!res.ok)throw Error("data HTTP "+res.status);const data=await res.json();const results=await Promise.all([1360,390,320].map(w=>runFrame(w,data)));document.getElementById("summary").textContent=results.map(x=>x.width+"px "+(x.error?"FAIL "+x.error:"PASS "+x.passed)).join(" | ");document.getElementById("summary").className=results.some(x=>x.error)?"fail":"pass"}catch(e){document.getElementById("summary").textContent="FAIL "+e.message}})();
+</script></body></html>

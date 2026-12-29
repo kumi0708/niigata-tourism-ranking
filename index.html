@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1013">
+<meta name="description" content="新潟県30市町村の観光入込客数を年別ランキング、月別推移、目的別内訳、主要観光地点から比較するオープンデータダッシュボード。">
+<title>新潟県 観光入込ランキング | NIIGATA TOURISM ATLAS</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#controls">操作へ移動</a>
+<header class="masthead">
+  <div class="mast-inner"><span class="brand"><i aria-hidden="true"></i> NIIGATA TOURISM ATLAS <span class="tag">県内観光統計</span></span><span class="source-status" id="status" role="status">データ読込中</span></div>
+</header>
+<main>
+  <section class="intro">
+    <div class="eyebrow"><span>OPEN DATA</span><span class="sep"></span> NIIGATA / ANNUAL VISITOR STATISTICS</div>
+    <h1>新潟県<span>観光入込ランキング</span></h1>
+    <p>県内30市町村を比べて、地域の観光の変化を読み解く。</p>
+  </section>
+  <section class="controlband" id="controls" aria-label="集計条件">
+    <div class="control yearcontrol">
+      <label for="year">対象年 <span>REFERENCE YEAR</span></label>
+      <div class="year-head"><button id="prev" aria-label="前の年">‹</button><output id="year-value" for="year">—</output><button id="next" aria-label="次の年">›</button></div>
+      <input type="range" id="year" min="0" max="0" step="1" value="0" disabled>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    </div>
+    <div class="control citycontrol">
+      <label for="municipality">比較対象 <span>MUNICIPALITY</span></label>
+      <select id="municipality" disabled><option>読み込み中…</option></select>
+      <button id="reset" class="textbutton" disabled>新発田市に戻す ↶</button>
+    </div>
+    <div class="control scope">
+      <span class="micro">STATISTICS SCOPE / 集計対象</span>
+      <strong>新潟県 <span id="coverage">—</span></strong>
+      <span>各年1–12月・延べ入込客数</span>
+    </div>
+  </section>
+  <section class="notice" id="error" role="alert" hidden></section>
+  <div id="dashboard" hidden>
+    <nav class="quicknav" aria-label="ページ内移動"><a href="#ranking-title">市町村ランキング ↓</a><a href="#month-title">選択市町村の内訳 ↓</a><a href="#trend-title">県全体の年推移 ↓</a></nav>
+    <section class="hero" aria-label="選択した市町村の要約">
+      <div class="hero-main">
+        <div class="eyebrow"><span>01 / SELECTED AREA</span><span id="hero-year"></span></div>
+        <div class="hero-title"><h2 id="hero-city">新発田市</h2><div class="rank-label"><span>県内順位</span><div><strong id="rank-number">—</strong><span>位</span></div><small id="rank-base"></small></div></div>
+        <div class="visitor-label">年間観光入込客数 <span>VISITOR COUNT</span></div>
+        <div class="visitor-value"><strong id="annual-value">—</strong><span>人</span></div>
+        <div class="delta-line"><span id="annual-yoy">前年比 —</span><span id="share">県内構成比 —</span></div>
+        <p id="record-note" class="record-note" hidden></p>
+      </div>
+      <div class="hero-aside">
+        <div class="metric"><span>県全体 / TOTAL</span><div><strong id="pref-total">—</strong><small>人</small></div><span id="pref-yoy">前年比 —</span></div>
+        <div class="metric"><span>最多月 / PEAK MONTH</span><div><strong id="peak-month">—</strong></div><span id="peak-value">—</span></div>
+        <div class="metric"><span>主要観光地点トップ / TOP SITE</span><strong id="top-site">—</strong><span id="top-site-value">—</span></div>
+      </div>
+    </section>
+    <section class="timeline panel" aria-labelledby="trend-title">
+      <div class="section-head"><div><div class="eyebrow">02 / PREFECTURAL TREND</div><h2 id="trend-title">県全体の推移</h2></div><span class="label" id="trend-unit">単位：万人</span></div>
+      <div id="recovery" class="trend-body"></div>
+      <p id="trend-note" class="chart-note"></p>
+      <div id="latest-summary" class="latest-summary" hidden></div>
+    </section>
+    <div class="data-grid">
+      <section class="panel rankings" aria-labelledby="ranking-title">
+        <div class="section-head"><div><div class="eyebrow">03 / MUNICIPAL RANKING</div><h2 id="ranking-title">市町村ランキング</h2></div><span class="label" id="rank-year">—</span></div>
+        <div class="rank-caption"><span>順位・市町村（選択可）</span><span>人／年</span></div>
+        <div id="rankings" class="rank-list"></div>
+        <p class="chart-note">各年の年間入込客数で降順。同数は同順位。棒の長さは当年の最大値を基準とします。</p>
+      </section>
+      <div class="detail-grid">
+        <section class="panel monthly" aria-labelledby="month-title">
+          <div class="section-head"><div><div class="eyebrow">04 / SEASONAL PROFILE</div><h2 id="month-title">月別の入込客数</h2></div><span class="label" id="month-label"></span></div>
+          <div id="monthly" class="monthly-chart"></div>
+          <p class="chart-note" id="month-note"></p>
+        </section>
+        <section class="panel purposes" aria-labelledby="purpose-title">
+          <div class="section-head"><div><div class="eyebrow">05 / PURPOSE BREAKDOWN</div><h2 id="purpose-title">目的別の内訳</h2></div><span class="label">人・構成比</span></div>
+          <div id="purpose-strip" class="purpose-strip"></div>
+          <div id="purposes" class="purpose-list"></div>
+          <p class="chart-note" id="purpose-note"></p>
+        </section>
+        <section class="panel sites" aria-labelledby="site-title">
+          <div class="section-head"><div><div class="eyebrow">06 / MAJOR TOURIST SITES</div><h2 id="site-title">主要観光地点</h2></div><span class="label">公開された地点</span></div>
+          <div id="sites" class="site-list"></div>
+          <p id="site-note" class="chart-note"></p>
+          <p class="chart-note">統計表で公表された主要観光地点のみ（年間5万人以上等の公表基準による）。市町村全体の観光入込客数と一致するとは限りません。</p>
+        </section>
+      </div>
+    </div>
+    <section class="panel provenance" aria-labelledby="source-title">
+      <div class="section-head"><div><div class="eyebrow">07 / DATA PROVENANCE</div><h2 id="source-title">データの出典・注意事項</h2></div><span id="source-year" class="label"></span></div>
+      <p id="source-links" class="source-links"></p>
+      <p id="source-notes"></p>
+      <p>観光入込客数は延べの集計値であり、個人の実人数・宿泊者数・リアルタイムの混雑状況ではありません。年による集計条件や調査対象地点の違いに注意してください。未公表・欠測値は「—」で表示します。</p>
+      <p><a href="https://www.pref.niigata.lg.jp/sec/kankokikaku/1245960085415.html" target="_blank" rel="noopener">新潟県 観光統計情報・公式ページ ↗</a></p>
+      <p>新潟県の観光入込客統計を加工して作成。 <a href="https://www.pref.niigata.lg.jp/site/userguide/od-kiyaku.html" target="_blank" rel="noopener">新潟県オープンデータ利用規約 ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0 ↗</a></p>
+    </section>
+  </div>
+</main>
+<footer><span>NIIGATA TOURISM ATLAS</span><span>新潟県オープンデータ活用・非公式の可視化</span><a href="https://github.com/kumi0708/niigata-tourism-ranking">GitHub ↗</a></footer>
+</body>
+</html>
