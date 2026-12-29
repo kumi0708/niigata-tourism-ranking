@@ -16,6 +16,12 @@
 - **主要観光地点**：県統計で公開された主要地点を比較（全施設一覧ではありません）。
 - スマートフォン・PC対応。インストールやAPIキーを必要としません。
 
+## 実行画面（PC・スマートフォン）
+
+![公開ページの実画面：PCランキングと390px・320pxスマホ表示](docs/images/browser-captures.svg)
+
+公開ページを1360px・390px・320px の各幅でテストし、初期表示・順位・年／市町村切替・月別・目的別・主要地点・横スクロールの有無など各20項目が合格しました。[公開UIテスト](https://kumi0708.github.io/niigata-tourism-ranking/tools/ui-smoke.html)
+
 ## データと技術
 
 ![データ処理の概念図](docs/images/pipeline.svg)
