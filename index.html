@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#0c1013">
 <meta name="description" content="新潟県30市町村の観光入込客数を年別ランキング、月別推移、目的別内訳、主要観光地点から比較するオープンデータダッシュボード。">
 <title>新潟県 観光入込ランキング | NIIGATA TOURISM ATLAS</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
+<script defer src="vendor/leaflet.js"></script>
+<script defer src="site-map.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -40,7 +43,7 @@
   </section>
   <section class="notice" id="error" role="alert" hidden></section>
   <div id="dashboard" hidden>
-    <nav class="quicknav" aria-label="ページ内移動"><a href="#ranking-title">市町村ランキング ↓</a><a href="#month-title">選択市町村の内訳 ↓</a><a href="#trend-title">県全体の年推移 ↓</a></nav>
+    <nav class="quicknav" aria-label="ページ内移動"><a href="#ranking-title">市町村ランキング ↓</a><a href="#month-title">選択市町村の内訳 ↓</a><a href="#site-title">観光地点の地図 ↓</a><a href="#trend-title">県全体の年推移 ↓</a></nav>
     <section class="hero" aria-label="選択した市町村の要約">
       <div class="hero-main">
         <div class="eyebrow"><span>01 / SELECTED AREA</span><span id="hero-year"></span></div>
@@ -83,6 +86,12 @@
         </section>
         <section class="panel sites" aria-labelledby="site-title">
           <div class="section-head"><div><div class="eyebrow">06 / MAJOR TOURIST SITES</div><h2 id="site-title">主要観光地点</h2></div><span class="label">公開された地点</span></div>
+          <div class="site-map-wrap">
+            <div class="site-map-head"><div><strong>主要観光地点マップ</strong><span id="map-status" role="status">位置データを読み込み中</span></div><button class="map-reset" type="button" id="map-reset" aria-label="地図をこの市町村の観光地点全体に戻す" disabled>全地点を表示</button></div>
+            <div class="site-map" id="site-map" role="region" aria-label="選択した市町村の観光地点地図"></div>
+            <p class="map-caption">番号は下の一覧の順位。位置は位置資料の登録点で、過去年当時の会場や施設範囲を示すものではありません。代表点の注意事項はピンで確認できます。未確認地点はピンを立てず「地図検索」を表示します。</p>
+            <div class="map-sources" id="map-sources"></div>
+          </div>
           <div id="sites" class="site-list"></div>
           <p id="site-note" class="chart-note"></p>
           <p class="chart-note">統計表で公表された主要観光地点のみ（年間5万人以上等の公表基準による）。市町村全体の観光入込客数と一致するとは限りません。</p>

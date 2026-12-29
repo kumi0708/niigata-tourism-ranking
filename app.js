@@ -150,18 +150,23 @@ function renderPurposes(entry){
 }
 function renderSites(entry){
  const list=$("sites"),items=saneList(entry.sites).sort(byValue);list.replaceChildren();
+ if(typeof tourismSiteMap!=="undefined"){
+  try{tourismSiteMap.render(ui.city,ui.year,items)}
+  catch(err){console.warn("観光地点地図を表示できません",err);$("map-status").textContent="地図表示を利用できません";$("site-map").dataset.mapReady="false"}
+ }
  if(!items.length){empty(list,"主要観光地点の公表データなし（掲載基準・欠測等）。");put("top-site","—");put("top-site-value","—");return}
  const known=items.filter(x=>hasNumber(x.value)),max=known.length?known[0].value:0;
  put("top-site",known.length?known[0].name:"—");put("top-site-value",known.length?count(max):"—");
  items.slice(0,10).forEach((item,i)=>{
   const row=make("div","site-row"),track=make("span","site-track"),bar=make("div","site-fill");
   bar.style.width=max>0&&hasNumber(item.value)?(100*item.value/max)+"%":"0%";track.setAttribute("aria-hidden","true");track.append(bar);
-  row.append(make("span","site-rank",hasNumber(item.value)?String(i+1).padStart(2,"0"):"—"),make("span","site-name",item.name),make("span","site-count",number(item.value)),track);list.append(row);
+  row.append(make("span","site-rank",hasNumber(item.value)?String(i+1).padStart(2,"0"):"—"),make("span","site-name",item.name),make("span","site-count",number(item.value)),track);
+  if(typeof tourismSiteMap!=="undefined")row.append(tourismSiteMap.action(ui.city,item.name));list.append(row);
  });
  if(items.length>10){
   const note=make("details","month-detail"),summary=make("summary","","全 "+items.length+" 地点を表示");
   note.append(summary);
-  items.slice(10).forEach(x=>{const e=make("div","site-row");e.append(make("span","site-rank"),make("span","site-name",x.name),make("span","site-count",number(x.value)));note.append(e)});
+  items.slice(10).forEach((x,i)=>{const e=make("div","site-row");e.append(make("span","site-rank",hasNumber(x.value)?String(i+11).padStart(2,"0"):"—"),make("span","site-name",x.name),make("span","site-count",number(x.value)));if(typeof tourismSiteMap!=="undefined")e.append(tourismSiteMap.action(ui.city,x.name));note.append(e)});
   list.append(note);
  }
 }
@@ -212,6 +217,7 @@ async function load(){
   $("municipality").replaceChildren(...ui.cities.map(n=>{const el=make("option",null,n);el.value=n;return el}));$("municipality").disabled=false;
   put("coverage",ui.cities.length+" 市町村");$("dashboard").hidden=false;
   render();
+  if(typeof tourismSiteMap!=="undefined")tourismSiteMap.load().then(()=>renderSites(cityEntry(ui.year,ui.city)));
   $("year").addEventListener("input",e=>setYear(ui.years[Number(e.target.value)]));
   $("prev").addEventListener("click",()=>setYear(ui.years[ui.years.indexOf(ui.year)-1]));
   $("next").addEventListener("click",()=>setYear(ui.years[ui.years.indexOf(ui.year)+1]));

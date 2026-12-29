@@ -6,7 +6,7 @@ body{font:14px system-ui;background:#131718;color:#fff;margin:10px}h1{font-size:
 <script>
 const check=(condition,msg)=>{if(!condition)throw Error(msg)};
 const fmt=x=>new Intl.NumberFormat("ja-JP").format(x);
-async function runFrame(width,data){
+async function runFrame(width,data,geo){
  const panel=document.createElement("section"),title=document.createElement("h2"),frame=document.createElement("iframe"),log=document.createElement("div");title.textContent=width+" px";log.className="result";frame.style.width=width+"px";frame.height="700";frame.title=width+"px test preview";
  panel.append(title,log,frame);document.getElementById("runs").append(panel);
  const results=[];let passed=0;
@@ -29,18 +29,46 @@ async function runFrame(width,data){
   verify(d.querySelectorAll(".purpose-row").length===entry.purposes.length,"purpose count");
   if(entry.sites.length)verify(txt("top-site")===entry.sites.slice().sort((a,b)=>b.value-a.value)[0].name,"top site");
   verify(txt("source-year")===latest+"年","source year");
+  // Coordinate data is loaded independently so stats remain usable on a location fetch failure.
+  for(let i=0;i<100&&$("site-map").dataset.locationStatus==="loading";i++)await new Promise(r=>setTimeout(r,100));
+  const map=$("site-map"),expectedLocations=(city,year)=>{
+   const sites=data.data[year].municipalities[city].sites;
+   return sites.filter(x=>{const r=geo.locations?.[city]?.[x.name];return r&&typeof r.lat==="number"&&typeof r.lon==="number"&&r.lat>=36.3&&r.lat<=38.8&&r.lon>=137.3&&r.lon<=140.2}).length;
+  };
+  const mapChecks=(city,year,msg)=>{
+   const entry=data.data[year].municipalities[city];
+   const expected=expectedLocations(city,year);
+   verify(map.dataset.city===city&&map.dataset.year===String(year)&&map.dataset.siteCount===String(entry.sites.length)&&map.dataset.markerCount===String(expected),msg);
+   verify(d.querySelectorAll(".site-map-action.located").length===expected&&d.querySelectorAll(".site-map-action.unlocated").length===entry.sites.length-expected,msg+" actions");
+  };
+  verify(map.dataset.locationStatus==="loaded"&&map.dataset.mapReady==="true","coordinate data and Leaflet loaded");
+  mapChecks("新発田市",latest,"default map site subset");
+  const pinCount=new Set(entry.sites.map(x=>geo.locations?.["新発田市"]?.[x.name]).filter(r=>r&&Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&r.lat>=36.3&&r.lat<=38.8&&r.lon>=137.3&&r.lon<=140.2).map(r=>r.lat.toFixed(7)+","+r.lon.toFixed(7))).size;
+  verify(map.querySelectorAll(".leaflet-marker-icon.tourism-marker").length===pinCount,"visible verified-only marker count");
+  verify(map.clientWidth>0&&map.clientHeight>=240,"visible responsive map");
+  if(expectedLocations("新発田市",latest)){
+   d.querySelector(".site-map-action.located").click();
+   verify(!!d.querySelector(".leaflet-popup-content")&&d.querySelector(".leaflet-popup-content").textContent.includes("位置出典"),"site click opens source-aware map popup");
+   $("map-reset").click();
+  }
+  const missing=d.querySelector(".site-map-action.unlocated");
+  if(missing)verify(missing.href.includes("google.com/maps/search")&&missing.href.includes(encodeURIComponent("新発田市")),"unlocated search link");
+
   verify(d.documentElement.scrollWidth===d.documentElement.clientWidth,"no horizontal overflow on default");
   const changeCity=city=>{$("municipality").value=city;$("municipality").dispatchEvent(new w.Event("change",{bubbles:true}))};
   changeCity("新潟市");
   verify(txt("hero-city")==="新潟市"&&txt("annual-value")===fmt(data.data[latest].municipalities["新潟市"].total),"select Niigata");
   verify(d.querySelector(".rank-row.active")?.dataset.city==="新潟市","ranking selection sync");
+  mapChecks("新潟市",latest,"map updates city");
   $("prev").click();
   const prior=data.years.slice().sort((a,b)=>a-b).at(-2);
   verify(txt("year-value")===prior+"年"&&txt("source-year")===prior+"年","previous year control");
   verify(txt("annual-value")===fmt(data.data[prior].municipalities["新潟市"].total),"year changes city count");
+  mapChecks("新潟市",prior,"map updates year");
   $("reset").click();verify(txt("hero-city")==="新発田市","reset city");
   $("year").value=0;$("year").dispatchEvent(new w.Event("input",{bubbles:true}));
   verify(txt("year-value")===Math.min(...data.years)+"年","year slider first year");
+  mapChecks("新発田市",Math.min(...data.years),"map earliest-year subset");
   verify(!d.querySelector(".rank-row.active")?.textContent.includes("NaN"),"no NaN");
   verify(d.documentElement.scrollWidth===d.documentElement.clientWidth,"no horizontal overflow on changed year");
   // Restore default for visual review.
@@ -49,5 +77,5 @@ async function runFrame(width,data){
   return {width,passed,error:null};
  }catch(e){results.push("FAIL "+e.message);log.textContent=results.join("\n");title.className="fail";title.textContent+=" | FAIL";return{width,passed,error:e.message}}
 }
-(async()=>{try{const res=await fetch("../data/tourism.json");if(!res.ok)throw Error("data HTTP "+res.status);const data=await res.json();const results=await Promise.all([1360,390,320].map(w=>runFrame(w,data)));document.getElementById("summary").textContent=results.map(x=>x.width+"px "+(x.error?"FAIL "+x.error:"PASS "+x.passed)).join(" | ");document.getElementById("summary").className=results.some(x=>x.error)?"fail":"pass"}catch(e){document.getElementById("summary").textContent="FAIL "+e.message}})();
+(async()=>{try{const res=await fetch("../data/tourism.json");if(!res.ok)throw Error("data HTTP "+res.status);const data=await res.json();const geoRes=await fetch("../data/locations.json");if(!geoRes.ok)throw Error("locations HTTP "+geoRes.status);const geo=await geoRes.json();const results=await Promise.all([1360,390,320].map(w=>runFrame(w,data,geo)));document.getElementById("summary").textContent=results.map(x=>x.width+"px "+(x.error?"FAIL "+x.error:"PASS "+x.passed)).join(" | ");document.getElementById("summary").className=results.some(x=>x.error)?"fail":"pass"}catch(e){document.getElementById("summary").textContent="FAIL "+e.message}})();
 </script></body></html>

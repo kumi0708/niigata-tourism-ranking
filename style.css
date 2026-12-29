@@ -19,3 +19,35 @@ main{max-width:1480px;margin:0 auto;padding:28px 30px 34px}.intro{margin-bottom:
 .quicknav{display:flex;gap:8px;margin:-7px 0 13px;flex-wrap:wrap}.quicknav a{display:inline-flex;align-items:center;min-height:34px;font-size:11px;text-decoration:none;border:1px solid var(--line);padding:4px 8px;color:var(--cyan);background:var(--surface)}.quicknav a:hover{border-color:var(--cyan)}@media(max-width:480px){.quicknav{gap:4px;margin:-3px 0 12px}.quicknav a{font-size:10px;min-height:40px;padding:5px 7px}}
 
 .record-note{margin-top:9px;padding:7px 9px;border-left:2px solid var(--orange);color:#ffe1a2;font-size:12px;background:#23221b}.latest-summary{padding:10px 17px;border-top:1px dashed #5c6661;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.latest-summary strong{color:var(--cyan);font:800 19px var(--mono)}.latest-summary .summary-label{color:var(--orange);font-size:11px;font-weight:700;border:1px solid #88652c;padding:2px 5px}.latest-summary small{flex-basis:100%;font-size:11px;color:var(--muted)}@media(max-width:480px){.latest-summary{padding:8px 12px;gap:7px}.latest-summary strong{font-size:16px}}
+/* Site geography is intentionally light for contrast against the EVA console. */
+.site-map-wrap{padding:12px 17px 3px;min-width:0}
+.site-map-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0 0 8px}
+.site-map-head>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.site-map-head strong{font-size:13px;color:var(--white)}
+#map-status{font-size:11px;font-weight:700;color:var(--cyan)}
+.map-reset{flex:0 0 auto;font-size:11px;background:#202b2d;color:var(--cyan);border:1px solid var(--line);padding:7px 9px;min-height:32px}
+.map-reset:hover{border-color:var(--cyan)}
+.site-map{height:clamp(260px,29vw,340px);width:100%;min-width:0;border:1px solid #52696a;background:#e1e8e5;color:#142322;position:relative;isolation:isolate;color-scheme:light}
+.site-map.map-unavailable{padding:15px;color:#283937;font-size:13px}
+.site-map .leaflet-control-attribution{font-size:10px}
+.site-map .leaflet-control-attribution a,.site-map .leaflet-popup-content a{color:#075967}
+.site-map .leaflet-popup-content{font-family:var(--font);font-size:12px;line-height:1.45;margin:10px 14px;overflow-wrap:anywhere}
+.tourism-popup strong{display:block;font-size:14px}
+.tourism-popup p{margin:5px 0}
+.tourism-popup .pop-source,.tourism-popup .pop-precision{font-size:11px}
+.tourism-popup hr{height:1px;border:0;background:#d9dfde;margin:7px 0}
+.tourism-marker{display:flex;align-items:center;justify-content:center;border-radius:99px;border:2px solid white;background:#087889;color:white;font:800 12px var(--mono);box-shadow:0 2px 5px #162b42aa}
+.tourism-marker.top{background:#ffac32;border-color:#573a04;color:#1a1306;box-shadow:0 2px 7px #8c5b18aa}
+.map-caption,.map-sources{font-size:10px;line-height:1.55;color:var(--muted);margin:7px 0 0;overflow-wrap:anywhere}
+.map-sources details{margin-top:5px}
+.map-sources summary{color:var(--cyan);cursor:pointer}
+.site-map-action{grid-column:2/4;justify-self:start;display:inline-flex;align-items:center;min-height:28px;padding:3px 8px;border:1px solid #415957;color:var(--cyan);background:#132426;font-size:11px;text-decoration:none;white-space:nowrap}
+.site-map-action:hover{border-color:var(--cyan);color:var(--white)}
+.site-map-action.unlocated{border-style:dashed;color:var(--muted);background:transparent}
+.site-map-action.unlocated:hover{color:var(--white)}
+@media(max-width:800px){.site-map{height:300px}}
+@media(max-width:480px){.site-map-wrap{padding:10px 12px 3px}.site-map{height:265px}.site-map-action{min-height:40px}.map-reset{min-height:40px}.map-caption,.map-sources{font-size:11px}.site-map-head strong{font-size:12px}}
+.site-map .leaflet-bar a,.site-map .leaflet-bar a:hover{color:#172827}
+.site-map .leaflet-popup-content{max-width:min(258px,calc(100vw - 92px))}
+
+.tourism-popup .pop-note{font-size:11px;color:#635319;background:#fff6de;border-left:2px solid #a8781b;padding:4px 6px}

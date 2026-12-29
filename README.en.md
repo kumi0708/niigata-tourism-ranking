@@ -11,6 +11,7 @@ Shibata ranked **10th** in 2024, with **1,920,361** reported visits (−1.1% YoY
 
 - Select a year from 2020–2024 and rank all 30 municipalities by annual recorded tourist visits.
 - Select or click a municipality to inspect monthly seasonality, year-on-year change, purpose breakdown and published major sites.
+- View source-verified sites on a numbered, interactive GSI/Leaflet map; the selected year and municipality remain synchronized. Unmatched sites provide a named external map-search link rather than a guessed pin.
 - Follow prefecture-wide recovery from the 2019 pre-pandemic baseline.
 - Responsive dashboard for phone and desktop; no installation, API keys or backend.
 
@@ -19,6 +20,10 @@ Shibata ranked **10th** in 2024, with **1,920,361** reported visits (−1.1% YoY
 ![Published dashboard, desktop and 390px / 320px mobile views](docs/images/browser-captures.svg)
 
 The published build passed 20 real-data UI assertions at each of 1360, 390, and 320 px. [Browser smoke-test page](https://kumi0708.github.io/niigata-tourism-ranking/tools/ui-smoke.html).
+
+## Site map
+
+The map joins municipality + site names to a separately sourced location dataset. Pins cite their location source and precision; representative areas and current reference locations are not presented as exact historical event venues. In 2024, 98 of the 208 site rows across 28 municipalities have locations, including all 9 Shibata records. Rankings for all 30 municipalities are still available. [Location sources and matching](docs/locations.md) · [GSI tiles](https://maps.gsi.go.jp/development/ichiran.html) · [Leaflet license](vendor/LICENSE-Leaflet.txt).
 
 ## Engineering
 
