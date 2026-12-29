@@ -14,6 +14,12 @@ Shibata ranked **10th** in 2024, with **1,920,361** reported visits (−1.1% YoY
 - Follow prefecture-wide recovery from the 2019 pre-pandemic baseline.
 - Responsive dashboard for phone and desktop; no installation, API keys or backend.
 
+## Actual browser captures
+
+![Published dashboard, desktop and 390px / 320px mobile views](docs/images/browser-captures.svg)
+
+The published build passed 20 real-data UI assertions at each of 1360, 390, and 320 px. [Browser smoke-test page](https://kumi0708.github.io/niigata-tourism-ranking/tools/ui-smoke.html).
+
 ## Engineering
 
 ![Data pipeline](docs/images/pipeline.svg)
